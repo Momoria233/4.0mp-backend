@@ -1,0 +1,14 @@
+{
+  "name": "bao4-backend-design",
+  "private": true,
+  "scripts": {
+    "monitor": "node monitor/server.cjs",
+    "test": "node --test check.cjs monitor/monitor.test.cjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.14"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}

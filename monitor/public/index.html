@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BAO 4.0 · 现场监控</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-shell">
+      <a href="#overview" class="brand"><img src="/logo.svg" width="35" height="35" alt="">BAO <span>4.0</span></a>
+      <nav aria-label="监控页面">
+        <a href="#overview" aria-current="page"><i data-icon="grid"></i>数据总览</a>
+        <a href="#records"><i data-icon="list"></i>活动记录</a>
+        <a href="#system"><i data-icon="pulse"></i>系统状态</a>
+      </nav>
+      <div class="tools">
+        <a class="health" href="#system"><b class="dot"></b><span id="health">连接中</span></a>
+        <button id="theme" class="icon-btn" aria-label="切换深色模式" title="切换深色模式"><i data-icon="moon"></i></button>
+        <button id="expand" class="icon-btn" aria-label="进入全屏" title="进入全屏"><i data-icon="expand"></i></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="toolbar">
+      <div class="heading">
+        <h1 id="title">现场监控</h1>
+        <span id="phase" class="pill" hidden></span>
+        <span id="mode" class="pill" hidden></span>
+      </div>
+      <div class="refresh">
+        <span id="updated" class="muted" role="status">正在读取数据</span>
+        <label class="select"><i data-icon="timer"></i>
+          <select id="interval" aria-label="自动刷新间隔">
+            <option value="5000">5 秒刷新</option>
+            <option value="10000" selected>10 秒刷新</option>
+            <option value="30000">30 秒刷新</option>
+            <option value="0">暂停刷新</option>
+          </select><i data-icon="down"></i>
+        </label>
+        <button id="reload" class="icon-btn bordered" aria-label="立即刷新" title="立即刷新"><i data-icon="refresh"></i></button>
+      </div>
+    </div>
+    <div id="notice" hidden role="alert"></div>
+    <div id="pending">正在连接监控服务…</div>
+    <section id="overview" hidden>
+      <div id="metrics" class="metrics"></div>
+      <div class="panels">
+        <article class="trends">
+          <div class="card-head">
+            <h2>互动趋势</h2>
+            <div class="segments" id="ranges" role="group" aria-label="趋势时间范围">
+              <button data-range="15">15 分钟</button>
+              <button data-range="60" aria-pressed="true">1 小时</button>
+              <button data-range="180">3 小时</button>
+            </div>
+          </div>
+          <div id="legend"></div>
+          <div id="plot" tabindex="0" role="group" aria-label="互动趋势，使用左右方向键逐段查看">
+            <svg id="chart" aria-hidden="true"></svg>
+            <div id="tooltip" hidden></div>
+            <span class="sr" id="plot-text" aria-live="polite"></span>
+          </div>
+        </article>
+        <article class="progress">
+          <div class="card-head"><h2>全场援助进度</h2><span id="published"></span></div>
+          <div class="gauge">
+            <svg viewBox="0 0 300 151" aria-hidden="true">
+              <defs><linearGradient id="arc"><stop stop-color="#69b5ff"/><stop offset="1" stop-color="#3757fa"/></linearGradient></defs>
+              <path d="M29 137 A121 121 0 0 1 271 137" class="track"/>
+              <path d="M29 137 A121 121 0 0 1 271 137" id="value" pathLength="100" stroke="url(#arc)"/>
+              <g id="ticks"></g><circle id="needle" r="5.6" fill="white"/>
+            </svg>
+            <div><strong id="ratio">—</strong><span id="goal"></span></div>
+          </div>
+          <div id="acts"></div>
+          <div id="next"></div>
+        </article>
+        <article class="feed">
+          <div class="card-head"><h2>实时动态</h2><a class="more" href="#records">全部记录<i data-icon="right"></i></a></div>
+          <div id="recent"></div>
+        </article>
+        <article class="system">
+          <div class="card-head"><h2>系统状态</h2><a class="more" href="#system">查看详情<i data-icon="right"></i></a></div>
+          <div id="health-rows"></div>
+        </article>
+      </div>
+    </section>
+    <section id="records" hidden>
+      <div class="panels">
+        <article class="feed">
+          <div class="card-head"><h2>最近 100 条动态</h2>
+            <label class="select"><i data-icon="filter"></i>
+              <select id="filter" aria-label="按类型筛选">
+                <option value="">全部类型</option><option value="activation">身份激活</option>
+                <option value="scan">扫码打卡</option><option value="game">游戏结算</option><option value="ops">现场操作</option>
+              </select><i data-icon="down"></i>
+            </label>
+          </div>
+          <div id="entries"></div>
+          <div class="pages">
+            <span id="page-label"></span>
+            <button class="icon-btn bordered" id="prev" aria-label="上一页"><i data-icon="left"></i></button>
+            <button class="icon-btn bordered" id="forward" aria-label="下一页"><i data-icon="right"></i></button>
+          </div>
+        </article>
+        <div class="side">
+          <article><div class="card-head"><h2>点位打卡</h2><small>累计次数</small></div><div id="stations"></div></article>
+          <article><div class="card-head"><h2>主线发布</h2><small>门槛与状态</small></div><div id="chapters"></div></article>
+        </div>
+      </div>
+    </section>
+    <section id="system" hidden>
+      <div class="panels">
+        <article class="feed">
+          <div class="card-head"><h2>监控采样记录</h2><small>最近 30 次查询</small></div>
+          <div id="samples"></div>
+        </article>
+        <div class="side">
+          <article><div class="card-head"><h2>监控服务</h2></div><div id="runtime"></div></article>
+          <article><div class="card-head"><h2>监控主机</h2></div><div id="machine"></div></article>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
